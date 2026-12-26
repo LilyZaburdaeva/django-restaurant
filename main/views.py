@@ -32,9 +32,11 @@ def index(request):
 def menu_list(request):
     menu_items = MenuItem.objects.all()
     return render(request, 'main/menu_list.html', {'menu_items': menu_items})
+@login_required
 def menu_detail(request, menu_id):
     menu_item = get_object_or_404(MenuItem, id=menu_id)
     return render(request, 'main/menu_detail.html', {'menu_item': menu_item})
+@login_required
 def orders_list(request):
     orders = Order.objects.all()
     return render(request, 'main/orders_list.html', {'orders': orders})
