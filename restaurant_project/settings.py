@@ -20,17 +20,18 @@ ALLOWED_HOSTS = ['*']
 
 # Application definition
 INSTALLED_APPS = [
+    # Локальные приложения — ОБЯЗАТЕЛЬНО ПЕРЕД admin!
+    'accounts',
+    'main',
+    # Сторонние приложения
+    'axes',
+    # Django apps
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    # Сторонние приложения
-    'axes',
-    # Локальные приложения
-    'accounts',
-    'main',
 ]
 
 MIDDLEWARE = [
