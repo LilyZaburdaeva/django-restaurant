@@ -1,7 +1,6 @@
 import os
 import psycopg
 
-# Подключаемся к базе через DATABASE_URL
 db_url = os.environ.get('DATABASE_URL')
 if not db_url:
     print("❌ DATABASE_URL not set")
@@ -13,10 +12,16 @@ try:
     conn = psycopg.connect(db_url, autocommit=True)
     cursor = conn.cursor()
 
-    # 1. Создаём таблицу accounts_user со ВСЕМИ полями AbstractUser + registered_at
+    # 1. Удаляем старые таблицы (если есть) — ПОРЯДОК ВАЖЕН из-за внешних ключей
+    print("🗑️ Dropping old tables...")
+    cursor.execute("DROP TABLE IF EXISTS accounts_user_user_permissions CASCADE;")
+    cursor.execute("DROP TABLE IF EXISTS accounts_user_groups CASCADE;")
+    cursor.execute("DROP TABLE IF EXISTS accounts_user CASCADE;")
+
+    # 2. Создаём таблицу accounts_user со ВСЕМИ полями
     print("📊 Creating accounts_user table...")
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS accounts_user (
+        CREATE TABLE accounts_user (
             id SERIAL PRIMARY KEY,
             password VARCHAR(128) NOT NULL,
             last_login TIMESTAMP WITH TIME ZONE,
@@ -32,27 +37,24 @@ try:
         );
     """)
 
-    # 2. Создаём m2m таблицу для групп пользователя
-    print("📊 Creating accounts_user_groups table...")
+    # 3. Создаём m2m таблицы
+    print("📊 Creating m2m tables...")
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS accounts_user_groups (
+        CREATE TABLE accounts_user_groups (
             id SERIAL PRIMARY KEY,
             user_id INTEGER NOT NULL REFERENCES accounts_user(id) ON DELETE CASCADE,
             group_id INTEGER NOT NULL
         );
     """)
-
-    # 3. Создаём m2m таблицу для прав пользователя
-    print("📊 Creating accounts_user_user_permissions table...")
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS accounts_user_user_permissions (
+        CREATE TABLE accounts_user_user_permissions (
             id SERIAL PRIMARY KEY,
             user_id INTEGER NOT NULL REFERENCES accounts_user(id) ON DELETE CASCADE,
             permission_id INTEGER NOT NULL
         );
     """)
 
-    # 4. Создаём таблицу django_migrations (если её нет)
+    # 4. Создаём таблицу django_migrations
     print("📊 Creating django_migrations table...")
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS django_migrations (
@@ -63,15 +65,13 @@ try:
         );
     """)
 
-    # 5. Добавляем запись о том, что accounts.0001_initial уже применена
-    print("📝 Adding migration record for accounts.0001_initial...")
+    # 5. Добавляем записи о применённых миграциях accounts
+    print("📝 Adding migration records...")
     cursor.execute("""
         INSERT INTO django_migrations (app, name, applied)
         VALUES ('accounts', '0001_initial', NOW())
         ON CONFLICT DO NOTHING;
     """)
-
-    # 6. Добавляем запись о accounts.0002 (если есть)
     cursor.execute("""
         INSERT INTO django_migrations (app, name, applied)
         VALUES ('accounts', '0002_alter_user_managers_alter_user_groups_and_more', NOW())
