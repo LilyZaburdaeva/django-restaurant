@@ -1,27 +1,20 @@
 import os
-import django
 import psycopg
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'restaurant_project.settings')
-django.setup()
-
-from django.conf import settings
-
-# Получаем параметры подключения из DATABASE_URL
+# Подключаемся к базе через DATABASE_URL
 db_url = os.environ.get('DATABASE_URL')
 if not db_url:
-    print("DATABASE_URL not set")
+    print("❌ DATABASE_URL not set")
     exit(1)
 
 print(f"🔗 Connecting to database...")
 
-# Подключаемся к базе данных
 try:
-    conn = psycopg.connect(db_url)
+    conn = psycopg.connect(db_url, autocommit=True)
     cursor = conn.cursor()
 
-    # Создаём таблицу accounts_user
-    print("Creating accounts_user table...")
+    # 1. Создаём таблицу accounts_user со ВСЕМИ полями AbstractUser + registered_at
+    print("📊 Creating accounts_user table...")
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS accounts_user (
             id SERIAL PRIMARY KEY,
@@ -34,11 +27,33 @@ try:
             email VARCHAR(254) NOT NULL,
             is_staff BOOLEAN NOT NULL,
             is_active BOOLEAN NOT NULL,
-            date_joined TIMESTAMP WITH TIME ZONE NOT NULL
+            date_joined TIMESTAMP WITH TIME ZONE NOT NULL,
+            registered_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
         );
     """)
 
-    # Создаём таблицу django_migrations если её нет
+    # 2. Создаём m2m таблицу для групп пользователя
+    print("📊 Creating accounts_user_groups table...")
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS accounts_user_groups (
+            id SERIAL PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES accounts_user(id) ON DELETE CASCADE,
+            group_id INTEGER NOT NULL
+        );
+    """)
+
+    # 3. Создаём m2m таблицу для прав пользователя
+    print("📊 Creating accounts_user_user_permissions table...")
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS accounts_user_user_permissions (
+            id SERIAL PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES accounts_user(id) ON DELETE CASCADE,
+            permission_id INTEGER NOT NULL
+        );
+    """)
+
+    # 4. Создаём таблицу django_migrations (если её нет)
+    print("📊 Creating django_migrations table...")
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS django_migrations (
             id SERIAL PRIMARY KEY,
@@ -48,20 +63,26 @@ try:
         );
     """)
 
-    # Добавляем запись в django_migrations о том, что accounts.0001_initial применена
-    print("Adding migration record...")
+    # 5. Добавляем запись о том, что accounts.0001_initial уже применена
+    print("📝 Adding migration record for accounts.0001_initial...")
     cursor.execute("""
         INSERT INTO django_migrations (app, name, applied)
         VALUES ('accounts', '0001_initial', NOW())
         ON CONFLICT DO NOTHING;
     """)
 
-    conn.commit()
+    # 6. Добавляем запись о accounts.0002 (если есть)
+    cursor.execute("""
+        INSERT INTO django_migrations (app, name, applied)
+        VALUES ('accounts', '0002_alter_user_managers_alter_user_groups_and_more', NOW())
+        ON CONFLICT DO NOTHING;
+    """)
+
     cursor.close()
     conn.close()
 
-    print("Database initialized successfully!")
+    print("✅ Database initialized successfully!")
 
 except Exception as e:
-    print(f"Error: {e}")
+    print(f"❌ Error: {e}")
     exit(1)
