@@ -65,16 +65,13 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'restaurant_project.wsgi.application'
 
-# Database
+
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'restaurant_django',
-        'USER': 'restaurant_admin',
-        'PASSWORD': 'rest123',
-        'HOST': 'localhost',
-        'PORT': '5432',
-    }
+    'default': dj_database_url.config(
+        default='postgres://user:pass@localhost:5432/db',
+        conn_max_age=600,
+        ssl_require=True,
+    )
 }
 
 # Password validation
