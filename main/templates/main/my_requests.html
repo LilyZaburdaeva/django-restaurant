@@ -1,0 +1,32 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Мои обращения{% endblock %}
+
+{% block content %}
+<h1>Мои обращения</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Тема</th>
+            <th>Категория</th>
+            <th>Статус</th>
+            <th>Дата</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in requests %}
+        <tr>
+            <td>{{ r.title }}</td>
+            <td>{{ r.category.name }}</td>
+            <td>{{ r.get_status_display }}</td>
+            <td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
+            <td><a href="{% url 'feedback_detail' r.pk %}">Открыть</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">У вас пока нет обращений</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

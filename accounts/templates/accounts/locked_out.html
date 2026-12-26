@@ -1,0 +1,13 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Аккаунт заблокирован{% endblock %}
+
+{% block content %}
+<h1>Аккаунт временно заблокирован</h1>
+
+<div class="non-field-errors">
+    <p>Слишком много неудачных попыток входа. Попробуйте войти через 1 час.</p>
+</div>
+
+<p><a href="{% url 'login' %}">Вернуться к входу</a></p>
+{% endblock %}

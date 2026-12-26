@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Доступ запрещён</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .error-box {
+            background-color: #ffebee;
+            border: 2px solid #f44336;
+            border-radius: 8px;
+            padding: 40px;
+            margin-top: 40px;
+        }
+        h1 {
+            color: #f44336;
+        }
+        nav a {
+            text-decoration: none;
+            color: #0066cc;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-box">
+        <h1>❌ Доступ запрещён</h1>
+        <p>У вас нет прав для просмотра этой страницы.</p>
+        <p><a href="{% url 'index' %}">← Вернуться на главную</a></p>
+    </div>
+</body>
+</html>

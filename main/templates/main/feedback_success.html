@@ -1,0 +1,15 @@
+{% extends 'main/base.html' %}
+{% block title %}Спасибо!{% endblock %}
+{% block content %}
+<h1>Спасибо за сообщение!</h1>
+<div class="success-message">
+    <p><strong>Тема:</strong> {{ request_obj.title }}</p>
+    <p><strong>Категория:</strong> {{ request_obj.category.name }}</p>
+    <p><strong>Статус:</strong> {{ request_obj.get_status_display }}</p>
+    <p><strong>Имя:</strong> {{ request_obj.name }}</p>
+    <p><strong>E-mail:</strong> {{ request_obj.email }}</p>
+    <p><strong>Описание:</strong> {{ request_obj.description }}</p>
+</div>
+<p><a href="{% url 'feedback' %}">Отправить ещё одно</a></p>
+<p><a href="{% url 'feedback_list' %}">Список всех обращений</a></p>
+{% endblock %}

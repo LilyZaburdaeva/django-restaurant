@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ menu_item.name }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .dish-card {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .dish-name {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .dish-price {
+            color: #4CAF50;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .dish-description {
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+        .available-yes {
+            color: green;
+            font-weight: bold;
+        }
+        .available-no {
+            color: red;
+            font-weight: bold;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+        nav a {
+            text-decoration: none;
+            color: #0066cc;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'menu_list' %}">← Назад к меню</a>
+    </nav>
+
+    <div class="dish-card">
+        <h1 class="dish-name">{{ menu_item.name }}</h1>
+
+        <p class="dish-price">{{ menu_item.price }} руб.</p>
+
+        <p><strong>Категория:</strong> {{ menu_item.category.name }}</p>
+
+        <div class="dish-description">
+            <strong>Описание:</strong><br>
+            {{ menu_item.description }}
+        </div>
+
+        <p>
+            <strong>Доступно:</strong>
+            {% if menu_item.is_available %}
+                <span class="available-yes">✓ Да</span>
+            {% else %}
+                <span class="available-no">✗ Нет (блюдо временно недоступно)</span>
+            {% endif %}
+        </p>
+
+        <p><small>Дата добавления: {{ menu_item.created_at }}</small></p>
+
+    </div>
+</body>
+</html>

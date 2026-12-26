@@ -1,0 +1,40 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Обращение администратору ресторана{% endblock %}
+
+{% block content %}
+<h1>Обратная связь с администрацией ресторана</h1>
+
+{% if form.non_field_errors %}
+    <div class="non-field-errors">
+        {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<form method="post" class="support-form{% if form.errors %} has-errors{% endif %}" novalidate>
+    {% csrf_token %}
+
+    {% for field in form %}
+        <div class="form-field{% if field.errors %} has-errors{% endif %}">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}
+                <small class="help-text">{{ field.help_text }}</small>
+            {% endif %}
+            {% if field.errors %}
+                <ul class="errorlist">
+                    {% for error in field.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <button type="submit">Отправить обращение</button>
+</form>
+
+<p><a href="{% url 'index' %}">← На главную</a></p>
+{% endblock %}

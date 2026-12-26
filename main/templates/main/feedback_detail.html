@@ -1,0 +1,13 @@
+{% extends 'main/base.html' %}
+{% block title %}{{ request_obj.title }}{% endblock %}
+{% block content %}
+<h1>{{ request_obj.title }}</h1>
+<p><strong>Категория:</strong> {{ request_obj.category.name }}</p>
+<p><strong>Статус:</strong> {{ request_obj.get_status_display }}</p>
+<p><strong>Имя:</strong> {{ request_obj.name }}</p>
+<p><strong>E-mail:</strong> {{ request_obj.email }}</p>
+<p><strong>Описание:</strong> {{ request_obj.description }}</p>
+<p><strong>Создано:</strong> {{ request_obj.created_at|date:"d.m.Y H:i" }}</p>
+<p><strong>Изменено:</strong> {{ request_obj.updated_at|date:"d.m.Y H:i" }}</p>
+<a href="{% url 'feedback_list' %}">← К списку</a>
+{% endblock %}

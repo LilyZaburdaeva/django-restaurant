@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Заказ {{ order.order_number }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .order-card {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .order-number {
+            color: #2196F3;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f5f5f5;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+        nav a {
+            text-decoration: none;
+            color: #0066cc;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'orders_list' %}">← Назад к заказам</a>
+    </nav>
+
+    <div class="order-card">
+        <h1 class="order-number">Заказ №{{ order.order_number }}</h1>
+
+        <p><strong>Столик:</strong> №{{ order.table_number }}</p>
+        <p><strong>Официант:</strong> {{ order.waiter.username|default:"Не назначен" }}</p>
+        <p><strong>Статус:</strong> {{ order.get_status_display }}</p>
+        <p><strong>Дата создания:</strong> {{ order.created_at|date:"d.m.Y H:i" }}</p>
+        <p><strong>Общая сумма:</strong> <strong>{{ order.total_amount }} руб.</strong></p>
+        <h2>Позиции заказа:</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Блюдо</th>
+                    <th>Количество</th>
+                    <th>Цена</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.order_items.all %}
+                <tr>
+                    <td>{{ item.menu_item.name }}</td>
+                    <td>{{ item.quantity }} шт.</td>
+                    <td>{{ item.price }} руб.</td>
+                    <td>{{ item.get_item_total }} руб.</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">Позиций пока нет</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

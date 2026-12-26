@@ -1,0 +1,45 @@
+{% extends 'main/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<p>{{ subtitle }}</p>
+
+<p>Сегодня: {{ current_date|date:"d.m.Y" }}</p>
+
+{% if is_staff %}
+    <h2>Категории меню:</h2>
+    <ul>
+        {% for category in categories %}
+            <li>{{ category.name }}</li>
+        {% empty %}
+            <li>Категории не созданы</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Популярные блюда:</h2>
+    <ul>
+        {% for item in menu_items %}
+            <li>
+                <strong>{{ item.name }}</strong> — {{ item.price }} руб. ({{ item.category.name }})
+            </li>
+        {% empty %}
+            <li>Блюда временно недоступны</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Последние заказы:</h2>
+    <ul>
+        {% for order in orders %}
+            <li>
+                Заказ №{{ order.order_number }} — Столик {{ order.table_number }} —
+                {{ order.get_status_display }} — {{ order.total_amount }} руб.
+            </li>
+        {% empty %}
+            <li>Заказов пока нет</li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>Для просмотра полного меню и информации о заказах необходимо войти в систему с правами администратора.</p>
+{% endif %}
+{% endblock %}
